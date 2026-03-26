@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:LuminaJournal.ViewModels"
+             xmlns:conv="clr-namespace:LuminaJournal.Converters"
+             xmlns:models="clr-namespace:LuminaJournal.Models"
+             x:Class="LuminaJournal.Views.HistoryPage"
+             x:DataType="vm:HistoryViewModel"
+             BackgroundColor="{StaticResource Background}">
+
+    <ContentPage.Resources>
+        <conv:MoodToColorConverter    x:Key="MoodToColor" />
+        <conv:StringNotEmptyConverter x:Key="StringNotEmpty" />
+        <conv:InvertBoolConverter     x:Key="InvertBool" />
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*">
+
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Padding="20,50,20,8">
+            <Button Grid.Column="0" Text="←" Style="{StaticResource IconButtonStyle}" Command="{Binding GoBackCommand}" />
+            <Label Grid.Column="1" Text="Journal History" FontSize="20" FontFamily="OpenSansSemibold" VerticalOptions="Center" HorizontalOptions="Center" />
+
+            <Border Grid.Column="2"
+                    BackgroundColor="{StaticResource CardBackground}"
+                    Stroke="{StaticResource CardBorder}"
+                    Padding="10,6" VerticalOptions="Center">
+                <Label Text="{Binding GroupedEntries.Count, StringFormat='{0} groups'}" Style="{StaticResource MutedLabelStyle}" FontSize="11" />
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="1"
+                BackgroundColor="{StaticResource CardBackground}"
+                Stroke="{StaticResource CardBorder}"
+                Margin="20,0,20,12" Padding="14,4"
+                StrokeShape="RoundRectangle 14">
+            <SearchBar Text="{Binding SearchQuery}" Placeholder="Search entries…" SearchButtonPressed="OnSearchButtonPressed" />
+        </Border>
+
+        <ScrollView Grid.Row="2" Orientation="Horizontal" HorizontalScrollBarVisibility="Never" Margin="0,0,0,12">
+            <HorizontalStackLayout Padding="20,0" Spacing="8">
+                <Border Padding="14,7" StrokeShape="RoundRectangle 20">
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding FilterMood}" Value="0">
+                            <Setter Property="BackgroundColor" Value="#20F5A623" />
+                            <Setter Property="Stroke" Value="{StaticResource AccentGold}" />
+                            <Setter Property="StrokeThickness" Value="1.5" />
+                        </DataTrigger>
+                        <DataTrigger TargetType="Border" Binding="{Binding FilterMood}" Value="1">
+                            <Setter Property="BackgroundColor" Value="{StaticResource CardBackground}" />
+                            <Setter Property="Stroke" Value="{StaticResource CardBorder}" />
+                            <Setter Property="StrokeThickness" Value="1" />
+                        </DataTrigger>
+                        <DataTrigger TargetType="Border" Binding="{Binding FilterMood}" Value="2">
+                            <Setter Property="BackgroundColor" Value="{StaticResource CardBackground}" />
+                            <Setter Property="Stroke" Value="{StaticResource CardBorder}" />
+                            <Setter Property="StrokeThickness" Value="1" />
+                        </DataTrigger>
+                        <DataTrigger TargetType="Border" Binding="{Binding FilterMood}" Value="3">
+                            <Setter Property="BackgroundColor" Value="{StaticResource CardBackground}" />
+                            <Setter Property="Stroke" Value="{StaticResource CardBorder}" />
+                            <Setter Property="StrokeThickness" Value="1" />
+                        </DataTrigger>
+                        <DataTrigger TargetType="Border" Binding="{Binding FilterMood}" Value="4">
+                            <Setter Property="BackgroundColor" Value="{StaticResource CardBackground}" />
+                            <Setter Property="Stroke" Value="{StaticResource CardBorder}" />
+                            <Setter Property="StrokeThickness" Value="1" />
+                        </DataTrigger>
+                        <DataTrigger TargetType="Border" Binding="{Binding FilterMood}" Value="5">
+                            <Setter Property="BackgroundColor" Value="{StaticResource CardBackground}" />
+                            <Setter Property="Stroke" Value="{StaticResource CardBorder}" />
+                            <Setter Property="StrokeThickness" Value="1" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SetMoodFilterCommand}" CommandParameter="0" />
+                    </Border.GestureRecognizers>
+                    <Label Text="All" FontSize="13" TextColor="{StaticResource TextSecondary}" />
+                </Border>
+
+                <Border Padding="12,7" BackgroundColor="{StaticResource CardBackground}" Stroke="{StaticResource CardBorder}" StrokeShape="RoundRectangle 20">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SetMoodFilterCommand}" CommandParameter="1" />
+                    </Border.GestureRecognizers>
+                    <Label Text="😢" FontSize="18" />
+                </Border>
+                <Border Padding="12,7" BackgroundColor="{StaticResource CardBackground}" Stroke="{StaticResource CardBorder}" StrokeShape="RoundRectangle 20">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SetMoodFilterCommand}" CommandParameter="2" />
+                    </Border.GestureRecognizers>
+                    <Label Text="😕" FontSize="18" />
+                </Border>
+                <Border Padding="12,7" BackgroundColor="{StaticResource CardBackground}" Stroke="{StaticResource CardBorder}" StrokeShape="RoundRectangle 20">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SetMoodFilterCommand}" CommandParameter="3" />
+                    </Border.GestureRecognizers>
+                    <Label Text="😐" FontSize="18" />
+                </Border>
+                <Border Padding="12,7" BackgroundColor="{StaticResource CardBackground}" Stroke="{StaticResource CardBorder}" StrokeShape="RoundRectangle 20">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SetMoodFilterCommand}" CommandParameter="4" />
+                    </Border.GestureRecognizers>
+                    <Label Text="😊" FontSize="18" />
+                </Border>
+                <Border Padding="12,7" BackgroundColor="{StaticResource CardBackground}" Stroke="{StaticResource CardBorder}" StrokeShape="RoundRectangle 20">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SetMoodFilterCommand}" CommandParameter="5" />
+                    </Border.GestureRecognizers>
+                    <Label Text="😄" FontSize="18" />
+                </Border>
+            </HorizontalStackLayout>
+        </ScrollView>
+
+        <VerticalStackLayout Grid.Row="3" IsVisible="{Binding IsEmpty}" HorizontalOptions="Center" VerticalOptions="Center" Spacing="10">
+            <Label Text="📭" FontSize="52" HorizontalOptions="Center" />
+            <Label Text="No entries found" FontSize="16" FontFamily="OpenSansSemibold" HorizontalOptions="Center" />
+            <Label Text="Try adjusting your search or filters" Style="{StaticResource MutedLabelStyle}" HorizontalOptions="Center" />
+        </VerticalStackLayout>
+
+        <CollectionView Grid.Row="3"
+                        ItemsSource="{Binding GroupedEntries}"
+                        IsGrouped="True"
+                        IsVisible="{Binding IsEmpty, Converter={StaticResource InvertBool}}"
+                        Margin="20,0">
+
+            <CollectionView.GroupHeaderTemplate>
+                <DataTemplate x:DataType="vm:EntryGroup">
+                    <Label Text="{Binding MonthYear}"
+                           TextColor="{StaticResource AccentGold}"
+                           FontSize="13" FontFamily="OpenSansSemibold"
+                           Padding="0,16,0,8" />
+                </DataTemplate>
+            </CollectionView.GroupHeaderTemplate>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:JournalEntry">
+                    <Border Style="{StaticResource CardBorderStyle}"
+                            Margin="0,0,0,10"
+                            StrokeShape="RoundRectangle 16">
+
+                        <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8">
+
+                            <Grid Grid.Row="0" ColumnDefinitions="4,*,Auto" ColumnSpacing="12">
+                                <BoxView Grid.Column="0"
+                                         BackgroundColor="{Binding Mood, Converter={StaticResource MoodToColor}}"
+                                         CornerRadius="2"
+                                         HeightRequest="36"
+                                         VerticalOptions="Center" />
+                                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                    <Label Text="{Binding DisplayDate}" FontSize="14" FontFamily="OpenSansSemibold" />
+                                    <Label Text="{Binding MoodLabel, StringFormat='{0} · ⚡ {1}/5'}" Style="{StaticResource MutedLabelStyle}" FontSize="12">
+                                        <Label.FormattedText>
+                                            <FormattedString>
+                                                <Span Text="{Binding MoodEmoji}" FontSize="12" />
+                                                <Span Text=" " />
+                                                <Span Text="{Binding MoodLabel}" TextColor="{StaticResource TextSecondary}" FontSize="12" />
+                                                <Span Text=" · ⚡ " TextColor="{StaticResource TextMuted}" FontSize="12" />
+                                                <Span Text="{Binding Energy}" TextColor="{StaticResource TextSecondary}" FontSize="12" />
+                                                <Span Text="/5" TextColor="{StaticResource TextMuted}" FontSize="12" />
+                                            </FormattedString>
+                                        </Label.FormattedText>
+                                    </Label>
+                                </VerticalStackLayout>
+                                <Button Grid.Column="2" Text="🗑" FontSize="16" Style="{StaticResource IconButtonStyle}" VerticalOptions="Center" CommandParameter="{Binding .}" Clicked="OnDeleteClicked" />
+                            </Grid>
+
+                            <Label Grid.Row="1" Text="{Binding Note}" FontSize="14" MaxLines="4" LineBreakMode="TailTruncation" IsVisible="{Binding Note, Converter={StaticResource StringNotEmpty}}" />
+
+                            <Border Grid.Row="2"
+                                    BackgroundColor="#12F5A623"
+                                    Stroke="#30F5A623"
+                                    Padding="10,6"
+                                    IsVisible="{Binding Gratitude, Converter={StaticResource StringNotEmpty}}"
+                                    StrokeShape="RoundRectangle 10">
+                                <Label>
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="🙏 " FontSize="13" />
+                                            <Span Text="{Binding Gratitude}" FontSize="13" TextColor="{StaticResource AccentGoldLight}" />
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                            </Border>
+
+                            <Label Grid.Row="3" Text="{Binding Tags}" FontSize="12" TextColor="{StaticResource AccentVioletLight}" IsVisible="{Binding Tags, Converter={StaticResource StringNotEmpty}}" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+
+            <CollectionView.Footer>
+                <BoxView HeightRequest="32" Color="Transparent" />
+            </CollectionView.Footer>
+        </CollectionView>
+    </Grid>
+</ContentPage>

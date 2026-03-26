@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:LuminaJournal.ViewModels"
+             xmlns:conv="clr-namespace:LuminaJournal.Converters"
+             xmlns:models="clr-namespace:LuminaJournal.Models"
+             x:Class="LuminaJournal.Views.InsightsPage"
+             x:DataType="vm:InsightsViewModel"
+             BackgroundColor="{StaticResource Background}">
+
+    <ContentPage.Resources>
+        <conv:MoodToColorConverter    x:Key="MoodToColor" />
+        <conv:InvertBoolConverter     x:Key="InvertBool" />
+        <conv:StringNotEmptyConverter x:Key="StringNotEmpty" />
+        <conv:TagToColorConverter     x:Key="TagToColor" />
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20,50,20,40" Spacing="0">
+
+            <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,28">
+                <Button Grid.Column="0" Text="←"
+                        Style="{StaticResource IconButtonStyle}"
+                        Command="{Binding GoBackCommand}" />
+                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Margin="8,0,0,0">
+                    <Label Text="Your Insights"
+                           FontSize="22" FontFamily="OpenSansSemibold" />
+                    <Label Text="Last 30 days"
+                           Style="{StaticResource MutedLabelStyle}" FontSize="12" />
+                </VerticalStackLayout>
+            </Grid>
+
+            <Border Style="{StaticResource CardBorderStyle}"
+                    IsVisible="{Binding HasEnoughData, Converter={StaticResource InvertBool}}">
+                <VerticalStackLayout HorizontalOptions="Center" Spacing="12" Padding="16">
+                    <Label Text="🔮" FontSize="52" HorizontalOptions="Center" />
+                    <Label Text="Insights unlock after 3 entries"
+                           FontSize="16" FontFamily="OpenSansSemibold"
+                           HorizontalOptions="Center" />
+                    <ProgressBar Progress="{Binding DataProgress}"
+                                 ProgressColor="{StaticResource AccentGold}"
+                                 BackgroundColor="{StaticResource Elevated}"
+                                 HeightRequest="8" />
+                    <Label Text="{Binding TotalEntries, StringFormat='{0} / 3 entries recorded'}"
+                           Style="{StaticResource MutedLabelStyle}"
+                           HorizontalOptions="Center" FontSize="13" />
+                </VerticalStackLayout>
+            </Border>
+
+            <VerticalStackLayout IsVisible="{Binding HasEnoughData}" Spacing="0">
+
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12" Margin="0,0,0,24">
+                    <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}" Padding="12">
+                        <VerticalStackLayout HorizontalOptions="Center" Spacing="3">
+                            <Label Text="😊" FontSize="22" HorizontalOptions="Center" />
+                            <HorizontalStackLayout HorizontalOptions="Center">
+                                <Label Text="{Binding AverageMoodStr}"
+                                       FontSize="18" FontFamily="OpenSansSemibold"
+                                       TextColor="{StaticResource MoodGood}" />
+                                <Label Text="/5" FontSize="11" TextColor="{StaticResource TextMuted}"
+                                       VerticalOptions="End" Margin="1,0,0,2" />
+                            </HorizontalStackLayout>
+                            <Label Text="Avg Mood" Style="{StaticResource MutedLabelStyle}"
+                                   FontSize="11" HorizontalOptions="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Column="1" Style="{StaticResource CardBorderStyle}" Padding="12">
+                        <VerticalStackLayout HorizontalOptions="Center" Spacing="3">
+                            <Label Text="⚡" FontSize="22" HorizontalOptions="Center" />
+                            <HorizontalStackLayout HorizontalOptions="Center">
+                                <Label Text="{Binding AverageEnergyStr}"
+                                       FontSize="18" FontFamily="OpenSansSemibold"
+                                       TextColor="{StaticResource AccentAmber}" />
+                                <Label Text="/5" FontSize="11" TextColor="{StaticResource TextMuted}"
+                                       VerticalOptions="End" Margin="1,0,0,2" />
+                            </HorizontalStackLayout>
+                            <Label Text="Avg Energy" Style="{StaticResource MutedLabelStyle}"
+                                   FontSize="11" HorizontalOptions="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}" Padding="12">
+                        <VerticalStackLayout HorizontalOptions="Center" Spacing="3">
+                            <Label Text="🔥" FontSize="22" HorizontalOptions="Center" />
+                            <HorizontalStackLayout HorizontalOptions="Center">
+                                <Label Text="{Binding Streak}"
+                                       FontSize="18" FontFamily="OpenSansSemibold"
+                                       TextColor="{StaticResource AccentGold}" />
+                                <Label Text="d" FontSize="11" TextColor="{StaticResource TextMuted}"
+                                       VerticalOptions="End" Margin="1,0,0,2" />
+                            </HorizontalStackLayout>
+                            <Label Text="Streak" Style="{StaticResource MutedLabelStyle}"
+                                   FontSize="11" HorizontalOptions="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+                <Label Text="MOOD THIS WEEK" Style="{StaticResource SectionLabelStyle}" Margin="0,0,0,10" />
+                <Border Style="{StaticResource CardBorderStyle}" Padding="12" Margin="0,0,0,24">
+                    <GraphicsView x:Name="MoodGraphicsView" HeightRequest="180" HorizontalOptions="Fill" />
+                </Border>
+
+                <Label Text="ENERGY THIS WEEK" Style="{StaticResource SectionLabelStyle}" Margin="0,0,0,10" />
+                <Border Style="{StaticResource CardBorderStyle}" Padding="12" Margin="0,0,0,24">
+                    <GraphicsView x:Name="EnergyGraphicsView" HeightRequest="160" HorizontalOptions="Fill" />
+                </Border>
+
+                <Label Text="MOOD BREAKDOWN" Style="{StaticResource SectionLabelStyle}" Margin="0,0,0,10" />
+                <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,24">
+                    <VerticalStackLayout Spacing="12">
+                        <Grid x:Name="MoodStackedBar" HeightRequest="16" HorizontalOptions="Fill" ColumnSpacing="0" />
+                        <CollectionView ItemsSource="{Binding MoodDistribution}" HeightRequest="70">
+                            <CollectionView.ItemsLayout>
+                                <LinearItemsLayout Orientation="Horizontal" ItemSpacing="0" />
+                            </CollectionView.ItemsLayout>
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="models:MoodCount">
+                                    <VerticalStackLayout WidthRequest="60" Spacing="2" HorizontalOptions="Center">
+                                        <Label Text="{Binding Emoji}" FontSize="20" HorizontalOptions="Center" />
+                                        <Label Text="{Binding Count}"
+                                               FontSize="14" FontFamily="OpenSansSemibold"
+                                               TextColor="{Binding Mood, Converter={StaticResource MoodToColor}}"
+                                               HorizontalOptions="Center" />
+                                        <Label Text="{Binding Label}" FontSize="10"
+                                               TextColor="{StaticResource TextMuted}"
+                                               HorizontalOptions="Center" />
+                                    </VerticalStackLayout>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Label Text="MOST TAGGED AREAS" Style="{StaticResource SectionLabelStyle}"
+                       Margin="0,0,0,10"
+                       IsVisible="{Binding TopTags.Count, Converter={StaticResource StringNotEmpty}}" />
+                <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,24"
+                        IsVisible="{Binding TopTags.Count, Converter={StaticResource StringNotEmpty}}">
+                    <CollectionView ItemsSource="{Binding TopTags}">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="models:TagCount">
+                                <Grid ColumnDefinitions="80,*,30" ColumnSpacing="10" Margin="0,0,0,10">
+                                    <Label Grid.Column="0" Text="{Binding Tag}"
+                                           Style="{StaticResource MutedLabelStyle}" VerticalOptions="Center" />
+                                    <Border Grid.Column="1"
+                                            BackgroundColor="{StaticResource CardBorder}"
+                                            HeightRequest="8" VerticalOptions="Center"
+                                            StrokeShape="RoundRectangle 4">
+                                        <BoxView BackgroundColor="{Binding Tag, Converter={StaticResource TagToColor}}"
+                                                 HeightRequest="8" HorizontalOptions="Start" WidthRequest="60" />
+                                    </Border>
+                                    <Label Grid.Column="2" Text="{Binding Count}"
+                                           FontFamily="OpenSansSemibold"
+                                           TextColor="{Binding Tag, Converter={StaticResource TagToColor}}"
+                                           VerticalOptions="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </Border>
+
+                <Label Text="PERSONALISED FOR YOU" Style="{StaticResource SectionLabelStyle}"
+                       Margin="0,0,0,10"
+                       IsVisible="{Binding Recommendations.Count, Converter={StaticResource StringNotEmpty}}" />
+                <CollectionView ItemsSource="{Binding Recommendations}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:Recommendation">
+                            <Border Style="{StaticResource CardBorderStyle}"
+                                    Stroke="#30A78BFA" Margin="0,0,0,12">
+                                <Grid ColumnDefinitions="52,*" ColumnSpacing="14">
+                                    <Border Grid.Column="0"
+                                            BackgroundColor="#208B5CF6"
+                                            HeightRequest="44" WidthRequest="44"
+                                            VerticalOptions="Start"
+                                            StrokeShape="RoundRectangle 12">
+                                        <Label Text="{Binding Emoji}" FontSize="22"
+                                               HorizontalOptions="Center" VerticalOptions="Center" />
+                                    </Border>
+                                    <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                        <Label Text="{Binding Title}"
+                                               FontSize="14" FontFamily="OpenSansSemibold" />
+                                        <Label Text="{Binding Body}"
+                                               Style="{StaticResource MutedLabelStyle}"
+                                               FontSize="13" LineBreakMode="WordWrap" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

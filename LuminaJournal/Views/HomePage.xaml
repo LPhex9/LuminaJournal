@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:LuminaJournal.ViewModels"
+             xmlns:conv="clr-namespace:LuminaJournal.Converters"
+             xmlns:models="clr-namespace:LuminaJournal.Models"
+             x:Class="LuminaJournal.Views.HomePage"
+             x:DataType="vm:HomeViewModel"
+             BackgroundColor="{StaticResource Background}">
+
+    <ContentPage.Resources>
+        <conv:StringNotEmptyConverter x:Key="StringNotEmpty" />
+        <conv:MoodToColorConverter    x:Key="MoodToColor" />
+        <conv:InvertBoolConverter     x:Key="InvertBool" />
+    </ContentPage.Resources>
+
+    <AbsoluteLayout>
+
+        <ScrollView AbsoluteLayout.LayoutBounds="0,0,1,1"
+                    AbsoluteLayout.LayoutFlags="All">
+
+            <VerticalStackLayout Padding="20,50,20,100" Spacing="0">
+
+                <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
+                    <VerticalStackLayout Grid.Column="0">
+                        <Label Text="{Binding Greeting}"
+                               TextColor="{StaticResource AccentGold}"
+                               FontSize="11" FontFamily="OpenSansSemibold"
+                               CharacterSpacing="2" />
+                        <Label Text="Lumina"
+                               Style="{StaticResource HeadlineLabelStyle}"
+                               FontSize="30" />
+                    </VerticalStackLayout>
+
+                    <Border Grid.Column="1"
+                            BackgroundColor="{StaticResource CardBackground}"
+                            Stroke="{StaticResource CardBorder}"
+                            StrokeThickness="1"
+                            Padding="14,8"
+                            VerticalOptions="Center"
+                            StrokeShape="RoundRectangle 24">
+                        <HorizontalStackLayout Spacing="6">
+                            <Label Text="🔥" FontSize="16" VerticalOptions="Center" />
+                            <Label Text="{Binding Streak, StringFormat='{0}d'}"
+                                   TextColor="{StaticResource AccentGold}"
+                                   FontSize="14" FontFamily="OpenSansSemibold"
+                                   VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Border>
+                </Grid>
+
+                <Label Text="{Binding TodayLabel}"
+                       Style="{StaticResource MutedLabelStyle}"
+                       Margin="0,0,0,24" />
+
+                <Border Style="{StaticResource CardBorderStyle}"
+                        Margin="0,0,0,24">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding GoToNewEntryCommand}" />
+                    </Border.GestureRecognizers>
+
+                    <Grid>
+                        <VerticalStackLayout IsVisible="{Binding TodaysEntry, Converter={StaticResource InvertBool}}"
+                                            HorizontalOptions="Center"
+                                            Padding="0,8"
+                                            Spacing="6">
+                            <Label Text="✍️" FontSize="40" HorizontalOptions="Center" />
+                            <Label Text="No entry yet today"
+                                   FontSize="16" FontFamily="OpenSansSemibold"
+                                   HorizontalOptions="Center" />
+                            <Label Text="Tap to capture this moment"
+                                   Style="{StaticResource MutedLabelStyle}"
+                                   HorizontalOptions="Center" />
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout IsVisible="{Binding TodaysEntry, Converter={StaticResource StringNotEmpty}}"
+                                            Spacing="10">
+                            <HorizontalStackLayout Spacing="12">
+                                <Label Text="{Binding TodaysEntry.MoodEmoji}" FontSize="30" VerticalOptions="Center" />
+                                <VerticalStackLayout VerticalOptions="Center">
+                                    <Label Text="{Binding TodaysEntry.MoodLabel, StringFormat='Today · {0}'}"
+                                           TextColor="{StaticResource AccentGold}"
+                                           FontSize="13" FontFamily="OpenSansSemibold" />
+                                    <Label Text="{Binding TodaysEntry.Energy, StringFormat='Energy: {0}/5'}"
+                                           Style="{StaticResource MutedLabelStyle}" FontSize="12" />
+                                </VerticalStackLayout>
+                            </HorizontalStackLayout>
+                            <Label Text="{Binding TodaysEntry.Note}"
+                                   FontSize="14" MaxLines="3"
+                                   LineBreakMode="TailTruncation"
+                                   IsVisible="{Binding TodaysEntry.Note, Converter={StaticResource StringNotEmpty}}" />
+                            <Label Text="{Binding TodaysEntry.Tags}"
+                                   TextColor="{StaticResource AccentVioletLight}"
+                                   FontSize="12"
+                                   IsVisible="{Binding TodaysEntry.Tags, Converter={StaticResource StringNotEmpty}}" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12" Margin="0,0,0,24">
+                    <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}" Padding="12">
+                        <VerticalStackLayout HorizontalOptions="Center" Spacing="3">
+                            <Label Text="📔" FontSize="20" HorizontalOptions="Center" />
+                            <Label Text="{Binding TotalCount}"
+                                   FontSize="18" FontFamily="OpenSansSemibold"
+                                   TextColor="{StaticResource AccentVioletLight}"
+                                   HorizontalOptions="Center" />
+                            <Label Text="Entries" Style="{StaticResource MutedLabelStyle}"
+                                   FontSize="11" HorizontalOptions="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Column="1" Style="{StaticResource CardBorderStyle}" Padding="12">
+                        <VerticalStackLayout HorizontalOptions="Center" Spacing="3">
+                            <Label Text="✨" FontSize="20" HorizontalOptions="Center" />
+                            <Label Text="{Binding AvgMood, StringFormat='{0:F1}'}"
+                                   FontSize="18" FontFamily="OpenSansSemibold"
+                                   TextColor="{StaticResource AccentGold}"
+                                   HorizontalOptions="Center" />
+                            <Label Text="Avg Mood" Style="{StaticResource MutedLabelStyle}"
+                                   FontSize="11" HorizontalOptions="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}" Padding="12">
+                        <VerticalStackLayout HorizontalOptions="Center" Spacing="3">
+                            <Label Text="⚡" FontSize="20" HorizontalOptions="Center" />
+                            <Label Text="{Binding AvgEnergy, StringFormat='{0:F1}'}"
+                                   FontSize="18" FontFamily="OpenSansSemibold"
+                                   TextColor="{StaticResource MoodGood}"
+                                   HorizontalOptions="Center" />
+                            <Label Text="Energy" Style="{StaticResource MutedLabelStyle}"
+                                   FontSize="11" HorizontalOptions="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+                <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12"
+                      IsVisible="{Binding RecentEntries.Count, Converter={StaticResource StringNotEmpty}}">
+                    <Label Grid.Column="0" Text="Recent Entries"
+                           FontSize="16" FontFamily="OpenSansSemibold" VerticalOptions="Center" />
+                    <Button Grid.Column="1" Text="See all"
+                            Command="{Binding GoToHistoryCommand}"
+                            Style="{StaticResource IconButtonStyle}"
+                            TextColor="{StaticResource AccentGold}"
+                            FontSize="13" />
+                </Grid>
+
+                <CollectionView ItemsSource="{Binding RecentEntries}"
+                                HeightRequest="200"
+                                IsVisible="{Binding RecentEntries.Count, Converter={StaticResource StringNotEmpty}}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:JournalEntry">
+                            <Border Style="{StaticResource CardBorderStyle}"
+                                    Padding="14,10" Margin="0,0,0,8"
+                                    StrokeShape="RoundRectangle 14">
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                    <Label Grid.Column="0" Text="{Binding MoodEmoji}"
+                                           FontSize="24" VerticalOptions="Center" />
+                                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                        <Label Text="{Binding DisplayDate}"
+                                               Style="{StaticResource MutedLabelStyle}" FontSize="12" />
+                                        <Label Text="{Binding Note}"
+                                               FontSize="13" MaxLines="1"
+                                               LineBreakMode="TailTruncation" />
+                                    </VerticalStackLayout>
+                                    <Border Grid.Column="2"
+                                            BackgroundColor="{Binding Mood, Converter={StaticResource MoodToColor}, ConverterParameter='0.15'}"
+                                            Padding="8,4"
+                                            VerticalOptions="Center"
+                                            StrokeShape="RoundRectangle 20">
+                                        <Label Text="{Binding Mood}"
+                                               FontSize="13" FontFamily="OpenSansSemibold"
+                                               TextColor="{Binding Mood, Converter={StaticResource MoodToColor}}"
+                                               HorizontalOptions="Center" />
+                                    </Border>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12" Margin="0,12,0,0">
+                    <Border Grid.Column="0"
+                            BackgroundColor="{StaticResource Elevated}"
+                            Stroke="{StaticResource CardBorder}"
+                            StrokeThickness="1"
+                            Padding="0,20"
+                            HeightRequest="88"
+                            StrokeShape="RoundRectangle 18">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding GoToHistoryCommand}" />
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout HorizontalOptions="Center" Spacing="4">
+                            <Label Text="📅" FontSize="26" HorizontalOptions="Center" />
+                            <Label Text="History" FontSize="13"
+                                   HorizontalOptions="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Column="1"
+                            BackgroundColor="{StaticResource Elevated}"
+                            Stroke="{StaticResource CardBorder}"
+                            StrokeThickness="1"
+                            Padding="0,20"
+                            HeightRequest="88"
+                            StrokeShape="RoundRectangle 18">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding GoToInsightsCommand}" />
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout HorizontalOptions="Center" Spacing="4">
+                            <Label Text="🔮" FontSize="26" HorizontalOptions="Center" />
+                            <Label Text="Insights" FontSize="13"
+                                   HorizontalOptions="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Button AbsoluteLayout.LayoutBounds="1,1,64,64"
+                AbsoluteLayout.LayoutFlags="PositionProportional"
+                Margin="0,0,24,40"
+                Text="+"
+                FontSize="28"
+                CornerRadius="32"
+                HeightRequest="64"
+                WidthRequest="64"
+                Padding="0"
+                Command="{Binding GoToNewEntryCommand}"
+                BackgroundColor="{StaticResource AccentGold}"
+                TextColor="{StaticResource Background}">
+            <Button.Shadow>
+                <Shadow Brush="{StaticResource AccentGold}" Offset="0,4" Radius="12" Opacity="0.4" />
+            </Button.Shadow>
+        </Button>
+
+    </AbsoluteLayout>
+</ContentPage>

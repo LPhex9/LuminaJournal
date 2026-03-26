@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- ── Backgrounds ─────────────────────────────────────────────────────── -->
+    <Color x:Key="Background">     #080C14 </Color>
+    <Color x:Key="Surface">        #0F1724 </Color>
+    <Color x:Key="CardBackground"> #141D2B </Color>
+    <Color x:Key="CardBorder">     #1E2D42 </Color>
+    <Color x:Key="Elevated">       #1A2540 </Color>
+
+    <!-- ── Primary accent — warm amber / gold ──────────────────────────────── -->
+    <Color x:Key="AccentGold">      #F5A623 </Color>
+    <Color x:Key="AccentAmber">     #FF9500 </Color>
+    <Color x:Key="AccentGoldLight"> #FFD166 </Color>
+
+    <!-- ── Secondary accent — cool violet ─────────────────────────────────── -->
+    <Color x:Key="AccentViolet">      #8B5CF6 </Color>
+    <Color x:Key="AccentVioletLight"> #A78BFA </Color>
+
+    <!-- ── Text ────────────────────────────────────────────────────────────── -->
+    <Color x:Key="TextPrimary">   #F0F4FF </Color>
+    <Color x:Key="TextSecondary"> #8A9BB5 </Color>
+    <Color x:Key="TextMuted">     #4A5568 </Color>
+
+    <!-- ── Mood spectrum ────────────────────────────────────────────────────── -->
+    <Color x:Key="MoodAwful">   #EF4444 </Color>
+    <Color x:Key="MoodDown">    #F97316 </Color>
+    <Color x:Key="MoodBad">     #F97316 </Color>
+    <Color x:Key="MoodNeutral"> #FACC15 </Color>
+    <Color x:Key="MoodOkay">    #FACC15 </Color>
+    <Color x:Key="MoodGood">    #22C55E </Color>
+    <Color x:Key="MoodGreat">   #06B6D4 </Color>
+
+    <!-- ── Tag colours ──────────────────────────────────────────────────────── -->
+    <Color x:Key="TagWork">     #3B82F6 </Color>
+    <Color x:Key="TagHealth">   #EF4444 </Color>
+    <Color x:Key="TagSocial">   #10B981 </Color>
+    <Color x:Key="TagFamily">   #F59E0B </Color>
+    <Color x:Key="TagFriends">  #8B5CF6 </Color>
+    <Color x:Key="TagPersonal"> #EC4899 </Color>
+    <Color x:Key="TagCreative"> #06B6D4 </Color>
+
+</ResourceDictionary>

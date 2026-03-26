@@ -1,0 +1,272 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:LuminaJournal.ViewModels"
+             xmlns:conv="clr-namespace:LuminaJournal.Converters"
+             x:Class="LuminaJournal.Views.NewEntryPage"
+             x:DataType="vm:NewEntryViewModel"
+             BackgroundColor="{StaticResource Background}">
+
+    <ContentPage.Resources>
+        <conv:MoodToColorConverter          x:Key="MoodToColor" />
+        <conv:TagToColorConverter           x:Key="TagToColor" />
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20,50,20,40" Spacing="0">
+
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,28">
+                <Button Grid.Column="0" Text="←"
+                        Style="{StaticResource IconButtonStyle}"
+                        Command="{Binding GoBackCommand}" />
+                <Label Grid.Column="1"
+                       Text="New Entry"
+                       FontSize="17" FontFamily="OpenSansSemibold"
+                       HorizontalOptions="Center" VerticalOptions="Center">
+                    <Label.Triggers>
+                        <DataTrigger TargetType="Label" Binding="{Binding IsEditing}" Value="True">
+                            <Setter Property="Text" Value="Edit Today" />
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
+                <Button Grid.Column="2" Text="🗑"
+                        IsVisible="{Binding IsEditing}"
+                        Style="{StaticResource IconButtonStyle}"
+                        TextColor="{StaticResource MoodBad}"
+                        Command="{Binding DeleteEntryCommand}" />
+            </Grid>
+
+            <Label Text="HOW ARE YOU FEELING?" Style="{StaticResource SectionLabelStyle}" Margin="0,0,0,12" />
+            <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="8" Margin="0,0,0,32">
+                <Border Grid.Column="0" Padding="0,14" 
+                        BackgroundColor="{StaticResource CardBackground}" 
+                        Stroke="{StaticResource CardBorder}"
+                        StrokeShape="RoundRectangle 18">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SetMoodCommand}" CommandParameter="1" />
+                    </Border.GestureRecognizers>
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding Mood}" Value="1">
+                            <Setter Property="Stroke" Value="{StaticResource MoodBad}" />
+                            <Setter Property="BackgroundColor" Value="#20EF4444" />
+                            <Setter Property="StrokeThickness" Value="2" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Label Text="😢" FontSize="26" HorizontalOptions="Center" />
+                </Border>
+
+                <Border Grid.Column="1" Padding="0,14" 
+                        BackgroundColor="{StaticResource CardBackground}" 
+                        Stroke="{StaticResource CardBorder}"
+                        StrokeShape="RoundRectangle 18">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SetMoodCommand}" CommandParameter="2" />
+                    </Border.GestureRecognizers>
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding Mood}" Value="2">
+                            <Setter Property="Stroke" Value="{StaticResource MoodDown}" />
+                            <Setter Property="BackgroundColor" Value="#20F97316" />
+                            <Setter Property="StrokeThickness" Value="2" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Label Text="😕" FontSize="26" HorizontalOptions="Center" />
+                </Border>
+
+                <Border Grid.Column="2" Padding="0,14" 
+                        BackgroundColor="{StaticResource CardBackground}" 
+                        Stroke="{StaticResource CardBorder}"
+                        StrokeShape="RoundRectangle 18">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SetMoodCommand}" CommandParameter="3" />
+                    </Border.GestureRecognizers>
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding Mood}" Value="3">
+                            <Setter Property="Stroke" Value="{StaticResource MoodNeutral}" />
+                            <Setter Property="BackgroundColor" Value="#20F5A623" />
+                            <Setter Property="StrokeThickness" Value="2" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Label Text="😐" FontSize="26" HorizontalOptions="Center" />
+                </Border>
+
+                <Border Grid.Column="3" Padding="0,14" 
+                        BackgroundColor="{StaticResource CardBackground}" 
+                        Stroke="{StaticResource CardBorder}"
+                        StrokeShape="RoundRectangle 18">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SetMoodCommand}" CommandParameter="4" />
+                    </Border.GestureRecognizers>
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding Mood}" Value="4">
+                            <Setter Property="Stroke" Value="{StaticResource MoodGood}" />
+                            <Setter Property="BackgroundColor" Value="#2010B981" />
+                            <Setter Property="StrokeThickness" Value="2" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Label Text="😊" FontSize="26" HorizontalOptions="Center" />
+                </Border>
+
+                <Border Grid.Column="4" Padding="0,14" 
+                        BackgroundColor="{StaticResource CardBackground}" 
+                        Stroke="{StaticResource CardBorder}"
+                        StrokeShape="RoundRectangle 18">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SetMoodCommand}" CommandParameter="5" />
+                    </Border.GestureRecognizers>
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding Mood}" Value="5">
+                            <Setter Property="Stroke" Value="{StaticResource MoodGreat}" />
+                            <Setter Property="BackgroundColor" Value="#208B5CF6" />
+                            <Setter Property="StrokeThickness" Value="2" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Label Text="😄" FontSize="26" HorizontalOptions="Center" />
+                </Border>
+            </Grid>
+
+            <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+                <Label Grid.Column="0" Text="ENERGY LEVEL" Style="{StaticResource SectionLabelStyle}" VerticalOptions="Center" />
+                <Label Grid.Column="1" Text="{Binding Energy, StringFormat='{0}/5'}" 
+                       TextColor="{StaticResource AccentGold}" 
+                       FontFamily="OpenSansSemibold" VerticalOptions="Center" />
+            </Grid>
+            <Slider Value="{Binding Energy}" Minimum="1" Maximum="5" 
+                    MinimumTrackColor="{StaticResource AccentGold}"
+                    ThumbColor="{StaticResource AccentGold}"
+                    Margin="0,0,0,32" />
+
+            <Label Text="WHAT'S ON YOUR MIND?" Style="{StaticResource SectionLabelStyle}" Margin="0,0,0,12" />
+            <Border Style="{StaticResource CardBorderStyle}" Padding="4" Margin="0,0,0,24">
+                <Editor Text="{Binding Note}"
+                        Placeholder="Write your thoughts here..."
+                        HeightRequest="120"
+                        AutoSize="TextChanges"
+                        TextColor="{StaticResource TextPrimary}"
+                        PlaceholderColor="{StaticResource TextMuted}" />
+            </Border>
+
+            <Label Text="ONE THING YOU'RE GRATEFUL FOR" Style="{StaticResource SectionLabelStyle}" Margin="0,0,0,12" />
+            <Border Style="{StaticResource CardBorderStyle}" Padding="14,4" Margin="0,0,0,32">
+                <HorizontalStackLayout Spacing="10">
+                    <Label Text="🙏" VerticalOptions="Center" FontSize="18" />
+                    <Entry Text="{Binding Gratitude}"
+                           Placeholder="Today I am grateful for..."
+                           TextColor="{StaticResource AccentGoldLight}"
+                           PlaceholderColor="{StaticResource TextMuted}"
+                           HorizontalOptions="Fill"
+                           WidthRequest="300" />
+                </HorizontalStackLayout>
+            </Border>
+
+            <Label Text="TAGS" Style="{StaticResource SectionLabelStyle}" Margin="0,0,0,12" />
+            <FlexLayout Wrap="Wrap" Direction="Row" JustifyContent="Start" AlignItems="Center" Margin="0,0,0,40">
+                <FlexLayout.Children>
+
+                    <Border Padding="12,8" StrokeThickness="1" Margin="0,0,8,8" StrokeShape="RoundRectangle 20">
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsWorkSelected}" Value="True">
+                                <Setter Property="BackgroundColor" Value="#203B82F6" />
+                                <Setter Property="Stroke" Value="{StaticResource TagWork}" />
+                            </DataTrigger>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsWorkSelected}" Value="False">
+                                <Setter Property="BackgroundColor" Value="{StaticResource CardBackground}" />
+                                <Setter Property="Stroke" Value="{StaticResource CardBorder}" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ToggleTagCommand}" CommandParameter="work" />
+                        </Border.GestureRecognizers>
+                        <Label Text="work" FontSize="13" TextColor="{StaticResource TagWork}" />
+                    </Border>
+
+                    <Border Padding="12,8" StrokeThickness="1" Margin="0,0,8,8" StrokeShape="RoundRectangle 20">
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsSocialSelected}" Value="True">
+                                <Setter Property="BackgroundColor" Value="#2010B981" />
+                                <Setter Property="Stroke" Value="{StaticResource TagSocial}" />
+                            </DataTrigger>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsSocialSelected}" Value="False">
+                                <Setter Property="BackgroundColor" Value="{StaticResource CardBackground}" />
+                                <Setter Property="Stroke" Value="{StaticResource CardBorder}" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ToggleTagCommand}" CommandParameter="social" />
+                        </Border.GestureRecognizers>
+                        <Label Text="social" FontSize="13" TextColor="{StaticResource TagSocial}" />
+                    </Border>
+
+                    <Border Padding="12,8" StrokeThickness="1" Margin="0,0,8,8" StrokeShape="RoundRectangle 20">
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsHealthSelected}" Value="True">
+                                <Setter Property="BackgroundColor" Value="#20EF4444" />
+                                <Setter Property="Stroke" Value="{StaticResource TagHealth}" />
+                            </DataTrigger>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsHealthSelected}" Value="False">
+                                <Setter Property="BackgroundColor" Value="{StaticResource CardBackground}" />
+                                <Setter Property="Stroke" Value="{StaticResource CardBorder}" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ToggleTagCommand}" CommandParameter="health" />
+                        </Border.GestureRecognizers>
+                        <Label Text="health" FontSize="13" TextColor="{StaticResource TagHealth}" />
+                    </Border>
+
+                    <Border Padding="12,8" StrokeThickness="1" Margin="0,0,8,8" StrokeShape="RoundRectangle 20">
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsPersonalSelected}" Value="True">
+                                <Setter Property="BackgroundColor" Value="#208B5CF6" />
+                                <Setter Property="Stroke" Value="{StaticResource TagPersonal}" />
+                            </DataTrigger>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsPersonalSelected}" Value="False">
+                                <Setter Property="BackgroundColor" Value="{StaticResource CardBackground}" />
+                                <Setter Property="Stroke" Value="{StaticResource CardBorder}" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ToggleTagCommand}" CommandParameter="personal" />
+                        </Border.GestureRecognizers>
+                        <Label Text="personal" FontSize="13" TextColor="{StaticResource TagPersonal}" />
+                    </Border>
+
+                    <Border Padding="12,8" StrokeThickness="1" Margin="0,0,8,8" StrokeShape="RoundRectangle 20">
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsCreativeSelected}" Value="True">
+                                <Setter Property="BackgroundColor" Value="#20F5A623" />
+                                <Setter Property="Stroke" Value="{StaticResource TagCreative}" />
+                            </DataTrigger>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsCreativeSelected}" Value="False">
+                                <Setter Property="BackgroundColor" Value="{StaticResource CardBackground}" />
+                                <Setter Property="Stroke" Value="{StaticResource CardBorder}" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ToggleTagCommand}" CommandParameter="creative" />
+                        </Border.GestureRecognizers>
+                        <Label Text="creative" FontSize="13" TextColor="{StaticResource TagCreative}" />
+                    </Border>
+
+                </FlexLayout.Children>
+            </FlexLayout>
+
+            <Button Command="{Binding SaveEntryCommand}"
+                    HeightRequest="56"
+                    HorizontalOptions="Fill">
+                <Button.Triggers>
+                    <DataTrigger TargetType="Button" Binding="{Binding IsEditing}" Value="True">
+                        <Setter Property="Text" Value="Update Entry" />
+                    </DataTrigger>
+                    <DataTrigger TargetType="Button" Binding="{Binding IsEditing}" Value="False">
+                        <Setter Property="Text" Value="Save Entry" />
+                    </DataTrigger>
+                    <DataTrigger TargetType="Button" Binding="{Binding CanSave}" Value="False">
+                        <Setter Property="BackgroundColor" Value="{StaticResource Elevated}" />
+                        <Setter Property="TextColor" Value="{StaticResource TextMuted}" />
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
