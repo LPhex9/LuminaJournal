@@ -40,13 +40,19 @@
 
   <ItemGroup>
     <!-- Explicit MAUI package references (required from .NET 8+) -->
-    <PackageReference Include="Microsoft.Maui.Controls"            Version="9.0.60" />
+    <PackageReference Include="Microsoft.Maui.Controls" Version="9.0.60" />
     <PackageReference Include="Microsoft.Maui.Controls.Compatibility" Version="9.0.60" />
-    <PackageReference Include="CommunityToolkit.Maui"              Version="9.1.0" />
-    <PackageReference Include="CommunityToolkit.Mvvm"              Version="8.3.2" />
-    <PackageReference Include="sqlite-net-pcl"                     Version="1.9.172" />
-    <PackageReference Include="SQLitePCLRaw.bundle_green"          Version="2.1.8" />
+    <PackageReference Include="CommunityToolkit.Maui" Version="9.1.0" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
+    <PackageReference Include="sqlite-net-pcl" Version="1.9.172" />
+    <PackageReference Include="SQLitePCLRaw.bundle_green" Version="2.1.8" />
     <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="9.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <MauiXaml Update="Views\HomePage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </MauiXaml>
   </ItemGroup>
 
 </Project>
