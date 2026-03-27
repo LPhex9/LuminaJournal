@@ -17,7 +17,19 @@ public class DatabaseService
         _initialised = true;
     }
 
-    // ── CRUD ──────────────────────────────────────────────────────────────────
+    // This is the method your ViewModels are looking for
+    public async Task<JournalEntry?> GetEntryByDateAsync(string date)
+    {
+        await InitAsync();
+        return await _db.Table<JournalEntry>()
+            .Where(e => e.Date == date)
+            .OrderByDescending(e => e.Timestamp) // Get the most recent one if multiple exist
+            .FirstOrDefaultAsync();
+    }
+
+    // Providing this as an alias in case HomeViewModel uses this specific name
+    public async Task<JournalEntry?> GetLatestEntryByDateAsync(string date)
+        => await GetEntryByDateAsync(date);
 
     public async Task<List<JournalEntry>> GetAllEntriesAsync()
     {
@@ -25,14 +37,6 @@ public class DatabaseService
         return await _db.Table<JournalEntry>()
             .OrderByDescending(e => e.Timestamp)
             .ToListAsync();
-    }
-
-    public async Task<JournalEntry?> GetEntryByDateAsync(string date)
-    {
-        await InitAsync();
-        return await _db.Table<JournalEntry>()
-            .Where(e => e.Date == date)
-            .FirstOrDefaultAsync();
     }
 
     public async Task<List<JournalEntry>> GetRecentEntriesAsync(int limit = 10)

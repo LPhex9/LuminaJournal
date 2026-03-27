@@ -8,46 +8,41 @@ public class InsightsService
     {
         if (entries.Count == 0) return new InsightData();
 
-        var avgMood   = (float)entries.Average(e => e.Mood);
+        var avgMood = (float)entries.Average(e => e.Mood);
         var avgEnergy = (float)entries.Average(e => e.Energy);
-        var streak    = ComputeStreak(entries);
+        var streak = ComputeStreak(entries);
 
-        // ── Mood / Energy trend (last 7 days with data) ──────────────────────
         var last7Dates = Enumerable.Range(0, 7)
             .Select(i => DateTime.Today.AddDays(-6 + i))
             .ToList();
 
+        // Support multiple entries per day by averaging them for the charts
         var byDate = entries.GroupBy(e => e.Date)
-            .ToDictionary(g => g.Key, g => g.First());
+            .ToDictionary(g => g.Key, g => new {
+                Mood = (int)Math.Round(g.Average(e => e.Mood)),
+                Energy = (int)Math.Round(g.Average(e => e.Energy))
+            });
 
         var moodTrend = last7Dates
             .Where(d => byDate.ContainsKey(d.ToString("yyyy-MM-dd")))
-            .Select(d =>
-            {
+            .Select(d => {
                 var key = d.ToString("yyyy-MM-dd");
                 return new ChartPoint(d.ToString("ddd"), byDate[key].Mood);
-            })
-            .ToList();
+            }).ToList();
 
         var energyTrend = last7Dates
             .Where(d => byDate.ContainsKey(d.ToString("yyyy-MM-dd")))
-            .Select(d =>
-            {
+            .Select(d => {
                 var key = d.ToString("yyyy-MM-dd");
                 return new ChartPoint(d.ToString("ddd"), byDate[key].Energy);
-            })
+            }).ToList();
+
+        var dist = entries.GroupBy(e => e.Mood)
+            .Select(g => new MoodCount(g.Key, g.Count(), GetEmoji(g.Key), GetLabel(g.Key)))
+            .OrderByDescending(m => m.Mood)
             .ToList();
 
-        // ── Mood distribution ────────────────────────────────────────────────
-        string[] emojis = { "😢", "😕", "😐", "😊", "😄" };
-        string[] labels = { "Awful", "Bad", "Okay", "Good", "Great" };
-        var dist = Enumerable.Range(1, 5)
-            .Select(m => new MoodCount(m, entries.Count(e => e.Mood == m), emojis[m - 1], labels[m - 1]))
-            .ToList();
-
-        // ── Top tags ─────────────────────────────────────────────────────────
-        var tagCounts = entries
-            .SelectMany(e => e.TagList)
+        var tags = entries.SelectMany(e => e.TagList)
             .GroupBy(t => t)
             .Select(g => new TagCount(g.Key, g.Count()))
             .OrderByDescending(t => t.Count)
@@ -56,82 +51,44 @@ public class InsightsService
 
         return new InsightData
         {
-            AverageMood      = avgMood,
-            AverageEnergy    = avgEnergy,
-            Streak           = streak,
-            TotalEntries     = entries.Count,
-            MoodTrend        = moodTrend,
-            EnergyTrend      = energyTrend,
+            AverageMood = avgMood,
+            AverageEnergy = avgEnergy,
+            Streak = streak,
+            TotalEntries = entries.Count,
+            MoodTrend = moodTrend,
+            EnergyTrend = energyTrend,
             MoodDistribution = dist,
-            TopTags          = tagCounts,
-            Recommendations  = BuildRecommendations(avgMood, avgEnergy, entries, streak)
+            TopTags = tags,
+            Recommendations = GenerateRecommendations(avgMood, avgEnergy, streak)
         };
     }
 
-    private static int ComputeStreak(List<JournalEntry> entries)
+    private int ComputeStreak(List<JournalEntry> entries)
     {
-        var dates  = entries.Select(e => e.Date).ToHashSet();
+        var dates = entries.Select(e => e.Date).Distinct().ToHashSet();
         int streak = 0;
-        var cursor = DateTime.Today;
-        if (!dates.Contains(cursor.ToString("yyyy-MM-dd")))
-            cursor = cursor.AddDays(-1);
-        while (dates.Contains(cursor.ToString("yyyy-MM-dd")))
+        var curr = DateTime.Today;
+
+        while (dates.Contains(curr.ToString("yyyy-MM-dd")))
         {
             streak++;
-            cursor = cursor.AddDays(-1);
+            curr = curr.AddDays(-1);
         }
         return streak;
     }
 
-    private static List<Recommendation> BuildRecommendations(
-        float avgMood, float avgEnergy, List<JournalEntry> entries, int streak)
+    private string GetEmoji(int mood) => mood switch { 1 => "😢", 2 => "😕", 3 => "😐", 4 => "😊", _ => "😄" };
+    private string GetLabel(int mood) => mood switch { 1 => "Awful", 2 => "Bad", 3 => "Okay", 4 => "Good", _ => "Great" };
+
+    private List<Recommendation> GenerateRecommendations(float avgMood, float avgEnergy, int streak)
     {
         var recs = new List<Recommendation>();
+        if (avgMood < 3.0f)
+            recs.Add(new Recommendation { Emoji = "🌿", Title = "Prioritize self-care", Body = "Your mood has been low. Try a short walk." });
 
-        // Mood-based
-        if (avgMood < 2.5f)
-        {
-            recs.Add(new Recommendation { Emoji = "💬", Title = "Reaching out helps",
-                Body = "Your mood has been low lately. A conversation with someone you trust can shift things meaningfully." });
-            recs.Add(new Recommendation { Emoji = "🙏", Title = "Gratitude resets perspective",
-                Body = "Even on hard days, writing one small thing you appreciate can shift your emotional baseline." });
-        }
-        else if (avgMood < 3.5f)
-        {
-            recs.Add(new Recommendation { Emoji = "🎯", Title = "Small wins add up",
-                Body = "Your mood is moderate. Set one small, achievable goal each day and celebrate completing it." });
-        }
-        else
-        {
-            recs.Add(new Recommendation { Emoji = "✨", Title = "Channel your good energy",
-                Body = "You're in a strong emotional space! This is a great time to tackle something meaningful." });
-        }
-
-        // Energy-based
-        if (avgEnergy < 2.5f)
-            recs.Add(new Recommendation { Emoji = "🛌", Title = "Protect your energy",
-                Body = "Low energy detected. Prioritise sleep quality, hydration, and a 10-minute walk outside." });
-        else if (avgEnergy >= 4f)
-            recs.Add(new Recommendation { Emoji = "⚡", Title = "Build in recovery",
-                Body = "Your energy is high — great! Remember to schedule rest so you can sustain this long-term." });
-
-        // Weekday pattern
-        var wdMoods = entries.Where(e => DateTime.TryParse(e.Date, out var d) && (int)d.DayOfWeek is >= 1 and <= 5)
-                             .Select(e => e.Mood).ToList();
-        var weMoods = entries.Where(e => DateTime.TryParse(e.Date, out var d) && (int)d.DayOfWeek is 0 or 6)
-                             .Select(e => e.Mood).ToList();
-        if (wdMoods.Count >= 3 && weMoods.Count >= 2 && wdMoods.Average() < weMoods.Average() - 0.5)
-            recs.Add(new Recommendation { Emoji = "📅", Title = "Weekday dip noticed",
-                Body = "Your mood tends to drop on weekdays. Try adding one enjoyable thing into each workday." });
-
-        // Streak
         if (streak >= 7)
-            recs.Add(new Recommendation { Emoji = "🔥", Title = $"{streak}-day streak — incredible!",
-                Body = "Consistency is the most underrated superpower. Your reflection practice is building real self-awareness." });
-        else if (streak < 3)
-            recs.Add(new Recommendation { Emoji = "📖", Title = "Build the habit",
-                Body = "Try journaling at the same time each day — right before bed works well. Small rituals compound." });
+            recs.Add(new Recommendation { Emoji = "🔥", Title = $"{streak}-day streak!", Body = "You're doing great. Keep it up!" });
 
-        return recs.Take(4).ToList();
+        return recs;
     }
 }
