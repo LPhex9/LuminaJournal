@@ -16,13 +16,11 @@
 
     <AbsoluteLayout>
 
-        <!-- ── Main scroll ───────────────────────────────────────────────── -->
         <ScrollView AbsoluteLayout.LayoutBounds="0,0,1,1"
                     AbsoluteLayout.LayoutFlags="All">
+            <VerticalStackLayout Padding="20,52,20,110" Spacing="0">
 
-            <VerticalStackLayout Padding="20,52,20,100" Spacing="0">
-
-                <!-- ══ HEADER ══════════════════════════════════════════════ -->
+                <!-- ══ HEADER ══ -->
                 <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,2">
                     <VerticalStackLayout Grid.Column="0">
                         <Label Text="{Binding Greeting}"
@@ -33,8 +31,6 @@
                                FontSize="32" FontFamily="OpenSansSemibold"
                                TextColor="{StaticResource TextPrimary}" />
                     </VerticalStackLayout>
-
-                    <!-- Streak chip -->
                     <Border Grid.Column="1"
                             BackgroundColor="{StaticResource Elevated}"
                             Stroke="{StaticResource AccentGold}"
@@ -58,9 +54,9 @@
 
                 <Label Text="{Binding TodayLabel}"
                        TextColor="{StaticResource TextSecondary}"
-                       FontSize="13" Margin="0,0,0,20" />
+                       FontSize="13" Margin="0,0,0,18" />
 
-                <!-- ══ DAILY QUOTE ══════════════════════════════════════════ -->
+                <!-- ══ DAILY QUOTE ══ -->
                 <Border BackgroundColor="#0AFFD166"
                         Stroke="#25FFD166"
                         StrokeThickness="1"
@@ -68,141 +64,161 @@
                         Padding="14,10"
                         Margin="0,0,0,20">
                     <HorizontalStackLayout Spacing="10">
-                        <Label Text="💡" FontSize="16" VerticalOptions="Center" />
+                        <Label Text="💡" FontSize="15" VerticalOptions="Center" />
                         <Label Text="{Binding DailyQuote}"
                                FontSize="13"
                                TextColor="{StaticResource AccentGoldLight}"
-                               FontFamily="OpenSansRegular"
                                VerticalOptions="Center"
                                HorizontalOptions="Fill"
                                LineBreakMode="WordWrap" />
                     </HorizontalStackLayout>
                 </Border>
 
-                <!-- ══ TODAY'S ENTRY CARD ═══════════════════════════════════ -->
-                <Label Text="TODAY" Style="{StaticResource SectionLabelStyle}"
-                       Margin="0,0,0,10" />
+                <!-- ══ TODAY SECTION ══ -->
+                <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+                    <Label Grid.Column="0"
+                           Text="TODAY"
+                           Style="{StaticResource SectionLabelStyle}"
+                           VerticalOptions="Center" />
+                    <Label Grid.Column="1"
+                           Text="{Binding TodayCountLabel}"
+                           FontSize="12"
+                           TextColor="{StaticResource TextMuted}"
+                           VerticalOptions="Center" />
+                </Grid>
 
-                <Border Style="{StaticResource CardBorderStyle}"
-                        Padding="18" Margin="0,0,0,20">
+                <!-- Empty today state -->
+                <Border BackgroundColor="{StaticResource CardBackground}"
+                        Stroke="{StaticResource CardBorder}"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 16"
+                        Padding="18,20"
+                        Margin="0,0,0,12"
+                        IsVisible="{Binding HasTodayEntries, Converter={StaticResource InvertBool}}">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Command="{Binding GoToNewEntryCommand}" />
                     </Border.GestureRecognizers>
-
-                    <!-- FIX 1: bind IsVisible to HasTodaysEntry / NoTodaysEntry (real bools) -->
-                    <Grid>
-
-                        <!-- Empty state -->
-                        <VerticalStackLayout IsVisible="{Binding NoTodaysEntry}"
-                                            HorizontalOptions="Center"
-                                            Padding="0,12"
-                                            Spacing="8">
-                            <Label Text="✍️" FontSize="42" HorizontalOptions="Center" />
-                            <Label Text="No entry yet today"
-                                   FontSize="16" FontFamily="OpenSansSemibold"
-                                   TextColor="{StaticResource TextPrimary}"
-                                   HorizontalOptions="Center" />
-                            <Label Text="Tap to capture this moment"
-                                   FontSize="13" TextColor="{StaticResource TextMuted}"
-                                   HorizontalOptions="Center" />
-                            <!-- CTA strip -->
-                            <Border BackgroundColor="#12F5A623"
-                                    Stroke="#30F5A623"
-                                    StrokeShape="RoundRectangle 10"
-                                    Padding="14,8"
-                                    Margin="0,4,0,0">
-                                <HorizontalStackLayout Spacing="8" HorizontalOptions="Center">
-                                    <Label Text="📝" FontSize="14" VerticalOptions="Center" />
-                                    <Label Text="Start writing"
-                                           FontSize="13" FontFamily="OpenSansSemibold"
-                                           TextColor="{StaticResource AccentGold}"
-                                           VerticalOptions="Center" />
-                                </HorizontalStackLayout>
-                            </Border>
-                        </VerticalStackLayout>
-
-                        <!-- Filled state -->
-                        <VerticalStackLayout IsVisible="{Binding HasTodaysEntry}"
-                                            Spacing="12">
-
-                            <!-- Mood + energy row -->
-                            <Grid ColumnDefinitions="Auto,*,Auto">
-                                <Label Grid.Column="0"
-                                       Text="{Binding TodaysEntry.MoodEmoji}"
-                                       FontSize="36" VerticalOptions="Center" />
-
-                                <VerticalStackLayout Grid.Column="1" Margin="12,0,0,0"
-                                                     VerticalOptions="Center" Spacing="2">
-                                    <Label Text="{Binding TodaysEntry.MoodLabel, StringFormat='Feeling {0}'}"
-                                           TextColor="{StaticResource AccentGold}"
-                                           FontSize="15" FontFamily="OpenSansSemibold" />
-                                    <Label Text="{Binding TodaysEntry.EnergyLabel, StringFormat='Energy: {0}'}"
-                                           TextColor="{StaticResource TextSecondary}"
-                                           FontSize="12" />
-                                </VerticalStackLayout>
-
-                                <!-- Edit badge -->
-                                <Border Grid.Column="2"
-                                        BackgroundColor="#15F5A623"
-                                        Stroke="#35F5A623"
-                                        StrokeShape="RoundRectangle 10"
-                                        Padding="8,4"
-                                        VerticalOptions="Center">
-                                    <Label Text="✏️ Edit"
-                                           FontSize="11"
-                                           TextColor="{StaticResource AccentGold}" />
-                                </Border>
-                            </Grid>
-
-                            <!-- Divider -->
-                            <BoxView HeightRequest="1"
-                                     BackgroundColor="{StaticResource CardBorder}"
-                                     Margin="0,0,0,0" />
-
-                            <!-- Note preview -->
-                            <Label Text="{Binding TodaysEntry.Note}"
-                                   FontSize="14"
-                                   TextColor="{StaticResource TextPrimary}"
-                                   MaxLines="3"
-                                   LineBreakMode="TailTruncation"
-                                   IsVisible="{Binding TodaysEntry.Note,
-                                       Converter={StaticResource StringNotEmpty}}" />
-
-                            <!-- Gratitude -->
-                            <Border BackgroundColor="#10FFD166"
-                                    Stroke="#20FFD166"
-                                    StrokeShape="RoundRectangle 8"
-                                    Padding="10,6"
-                                    IsVisible="{Binding TodaysEntry.Gratitude,
-                                        Converter={StaticResource StringNotEmpty}}">
-                                <HorizontalStackLayout Spacing="6">
-                                    <Label Text="🙏" FontSize="13" VerticalOptions="Center" />
-                                    <Label Text="{Binding TodaysEntry.Gratitude}"
-                                           FontSize="12"
-                                           TextColor="{StaticResource AccentGoldLight}"
-                                           VerticalOptions="Center"
-                                           LineBreakMode="TailTruncation"
-                                           MaxLines="1" />
-                                </HorizontalStackLayout>
-                            </Border>
-
-                            <!-- Tags row -->
-                            <Label Text="{Binding TodaysEntry.Tags}"
-                                   FontSize="12"
-                                   TextColor="{StaticResource AccentVioletLight}"
-                                   IsVisible="{Binding TodaysEntry.Tags,
-                                       Converter={StaticResource StringNotEmpty}}" />
-                        </VerticalStackLayout>
-                    </Grid>
+                    <VerticalStackLayout HorizontalOptions="Center" Spacing="8">
+                        <Label Text="✍️" FontSize="40" HorizontalOptions="Center" />
+                        <Label Text="No entries yet today"
+                               FontSize="16" FontFamily="OpenSansSemibold"
+                               TextColor="{StaticResource TextPrimary}"
+                               HorizontalOptions="Center" />
+                        <Label Text="Tap to capture this moment"
+                               FontSize="13" TextColor="{StaticResource TextMuted}"
+                               HorizontalOptions="Center" />
+                        <Border BackgroundColor="#12F5A623"
+                                Stroke="#30F5A623"
+                                StrokeShape="RoundRectangle 10"
+                                Padding="14,8"
+                                Margin="0,4,0,0">
+                            <HorizontalStackLayout Spacing="8" HorizontalOptions="Center">
+                                <Label Text="📝" FontSize="14" VerticalOptions="Center" />
+                                <Label Text="Write your first entry"
+                                       FontSize="13" FontFamily="OpenSansSemibold"
+                                       TextColor="{StaticResource AccentGold}"
+                                       VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                        </Border>
+                    </VerticalStackLayout>
                 </Border>
 
-                <!-- ══ STATS ROW ═════════════════════════════════════════════ -->
-                <Label Text="YOUR STATS" Style="{StaticResource SectionLabelStyle}"
-                       Margin="0,0,0,10" />
+                <!-- Today's entries — timeline (shown when HasTodayEntries) -->
+                <CollectionView ItemsSource="{Binding TodayEntries}"
+                                IsVisible="{Binding HasTodayEntries}"
+                                Margin="0,0,0,12">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:JournalEntry">
+                            <Grid ColumnDefinitions="28,*" ColumnSpacing="0" Margin="0,0,0,8">
+
+                                <!-- Timeline dot + line -->
+                                <VerticalStackLayout Grid.Column="0"
+                                                     HorizontalOptions="Center"
+                                                     Spacing="0">
+                                    <BoxView WidthRequest="2"
+                                             HorizontalOptions="Center"
+                                             BackgroundColor="{StaticResource CardBorder}"
+                                             HeightRequest="10" />
+                                    <Border BackgroundColor="{Binding Mood, Converter={StaticResource MoodToColor}}"
+                                            WidthRequest="12" HeightRequest="12"
+                                            StrokeShape="RoundRectangle 6"
+                                            HorizontalOptions="Center" />
+                                    <BoxView WidthRequest="2"
+                                             HorizontalOptions="Center"
+                                             BackgroundColor="{StaticResource CardBorder}"
+                                             HeightRequest="60" />
+                                </VerticalStackLayout>
+
+                                <!-- Entry card -->
+                                <Border Grid.Column="1"
+                                        BackgroundColor="{StaticResource CardBackground}"
+                                        Stroke="{StaticResource CardBorder}"
+                                        StrokeThickness="1"
+                                        StrokeShape="RoundRectangle 14"
+                                        Padding="14,12"
+                                        Margin="8,0,0,0">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                        <Label Grid.Column="0"
+                                               Text="{Binding MoodEmoji}"
+                                               FontSize="26"
+                                               VerticalOptions="Start"
+                                               Margin="0,2,0,0" />
+                                        <VerticalStackLayout Grid.Column="1" Spacing="3">
+                                            <HorizontalStackLayout Spacing="8">
+                                                <Label Text="{Binding DisplayTime}"
+                                                       FontSize="12"
+                                                       TextColor="{StaticResource AccentGold}"
+                                                       FontFamily="OpenSansSemibold" />
+                                                <Label Text="{Binding MoodLabel}"
+                                                       FontSize="12"
+                                                       TextColor="{StaticResource TextSecondary}" />
+                                                <Label Text="·"
+                                                       FontSize="12"
+                                                       TextColor="{StaticResource TextMuted}" />
+                                                <Label Text="{Binding EnergyLabel}"
+                                                       FontSize="12"
+                                                       TextColor="{StaticResource TextSecondary}" />
+                                            </HorizontalStackLayout>
+                                            <Label Text="{Binding Note}"
+                                                   FontSize="13"
+                                                   MaxLines="2"
+                                                   LineBreakMode="TailTruncation"
+                                                   TextColor="{StaticResource TextPrimary}"
+                                                   IsVisible="{Binding Note, Converter={StaticResource StringNotEmpty}}" />
+                                            <Label Text="{Binding Gratitude}"
+                                                   FontSize="12"
+                                                   TextColor="{StaticResource AccentGoldLight}"
+                                                   IsVisible="{Binding Gratitude, Converter={StaticResource StringNotEmpty}}"
+                                                   LineBreakMode="TailTruncation"
+                                                   MaxLines="1" />
+                                        </VerticalStackLayout>
+                                        <!-- Mood number badge -->
+                                        <Border Grid.Column="2"
+                                                BackgroundColor="#15FFFFFF"
+                                                Stroke="{Binding Mood, Converter={StaticResource MoodToColor}}"
+                                                StrokeThickness="1"
+                                                StrokeShape="RoundRectangle 8"
+                                                Padding="6,3"
+                                                VerticalOptions="Start">
+                                            <Label Text="{Binding Mood}"
+                                                   FontSize="13"
+                                                   FontFamily="OpenSansSemibold"
+                                                   TextColor="{Binding Mood, Converter={StaticResource MoodToColor}}"
+                                                   HorizontalOptions="Center" />
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+                <!-- ══ STATS ══ -->
+                <Label Text="YOUR STATS"
+                       Style="{StaticResource SectionLabelStyle}"
+                       Margin="0,4,0,10" />
 
                 <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10" Margin="0,0,0,20">
-
-                    <!-- Total entries -->
                     <Border Grid.Column="0"
                             BackgroundColor="{StaticResource CardBackground}"
                             Stroke="{StaticResource CardBorder}"
@@ -216,13 +232,10 @@
                                    TextColor="{StaticResource AccentVioletLight}"
                                    HorizontalOptions="Center" />
                             <Label Text="entries"
-                                   FontSize="11"
-                                   TextColor="{StaticResource TextMuted}"
+                                   FontSize="11" TextColor="{StaticResource TextMuted}"
                                    HorizontalOptions="Center" />
                         </VerticalStackLayout>
                     </Border>
-
-                    <!-- Avg mood -->
                     <Border Grid.Column="1"
                             BackgroundColor="{StaticResource CardBackground}"
                             Stroke="{StaticResource CardBorder}"
@@ -236,13 +249,10 @@
                                    TextColor="{StaticResource AccentGold}"
                                    HorizontalOptions="Center" />
                             <Label Text="avg mood"
-                                   FontSize="11"
-                                   TextColor="{StaticResource TextMuted}"
+                                   FontSize="11" TextColor="{StaticResource TextMuted}"
                                    HorizontalOptions="Center" />
                         </VerticalStackLayout>
                     </Border>
-
-                    <!-- Avg energy -->
                     <Border Grid.Column="2"
                             BackgroundColor="{StaticResource CardBackground}"
                             Stroke="{StaticResource CardBorder}"
@@ -256,18 +266,17 @@
                                    TextColor="{StaticResource MoodGood}"
                                    HorizontalOptions="Center" />
                             <Label Text="avg energy"
-                                   FontSize="11"
-                                   TextColor="{StaticResource TextMuted}"
+                                   FontSize="11" TextColor="{StaticResource TextMuted}"
                                    HorizontalOptions="Center" />
                         </VerticalStackLayout>
                     </Border>
                 </Grid>
 
-                <!-- ══ RECENT ENTRIES ════════════════════════════════════════ -->
+                <!-- ══ RECENT (past days) ══ -->
                 <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10"
                       IsVisible="{Binding HasRecentEntries}">
                     <Label Grid.Column="0"
-                           Text="RECENT ENTRIES"
+                           Text="PREVIOUS DAYS"
                            Style="{StaticResource SectionLabelStyle}"
                            VerticalOptions="Center" />
                     <Button Grid.Column="1" Text="See all →"
@@ -277,7 +286,6 @@
                             FontSize="12" Padding="0" />
                 </Grid>
 
-                <!-- FIX 2: CollectionView excludes today's entry (done in ViewModel) -->
                 <CollectionView ItemsSource="{Binding RecentEntries}"
                                 IsVisible="{Binding HasRecentEntries}">
                     <CollectionView.ItemTemplate>
@@ -292,7 +300,6 @@
                                     <Label Grid.Column="0"
                                            Text="{Binding MoodEmoji}"
                                            FontSize="26" VerticalOptions="Center" />
-
                                     <VerticalStackLayout Grid.Column="1"
                                                          VerticalOptions="Center"
                                                          Spacing="2">
@@ -304,16 +311,8 @@
                                                MaxLines="1"
                                                LineBreakMode="TailTruncation"
                                                TextColor="{StaticResource TextPrimary}"
-                                               IsVisible="{Binding Note,
-                                                   Converter={StaticResource StringNotEmpty}}" />
-                                        <Label Text="{Binding Tags}"
-                                               FontSize="11"
-                                               TextColor="{StaticResource AccentVioletLight}"
-                                               IsVisible="{Binding Tags,
-                                                   Converter={StaticResource StringNotEmpty}}" />
+                                               IsVisible="{Binding Note, Converter={StaticResource StringNotEmpty}}" />
                                     </VerticalStackLayout>
-
-                                    <!-- Mood badge -->
                                     <Border Grid.Column="2"
                                             BackgroundColor="#15FFFFFF"
                                             Stroke="{Binding Mood, Converter={StaticResource MoodToColor}}"
@@ -321,15 +320,10 @@
                                             StrokeShape="RoundRectangle 10"
                                             Padding="8,4"
                                             VerticalOptions="Center">
-                                        <VerticalStackLayout HorizontalOptions="Center" Spacing="0">
-                                            <Label Text="{Binding Mood}"
-                                                   FontSize="14" FontFamily="OpenSansSemibold"
-                                                   TextColor="{Binding Mood, Converter={StaticResource MoodToColor}}"
-                                                   HorizontalOptions="Center" />
-                                            <Label Text="/5" FontSize="9"
-                                                   TextColor="{StaticResource TextMuted}"
-                                                   HorizontalOptions="Center" />
-                                        </VerticalStackLayout>
+                                        <Label Text="{Binding Mood}"
+                                               FontSize="13" FontFamily="OpenSansSemibold"
+                                               TextColor="{Binding Mood, Converter={StaticResource MoodToColor}}"
+                                               HorizontalOptions="Center" />
                                     </Border>
                                 </Grid>
                             </Border>
@@ -337,12 +331,12 @@
                     </CollectionView.ItemTemplate>
                 </CollectionView>
 
-                <!-- ══ NAV CARDS ═════════════════════════════════════════════ -->
-                <Label Text="EXPLORE" Style="{StaticResource SectionLabelStyle}"
+                <!-- ══ NAV CARDS ══ -->
+                <Label Text="EXPLORE"
+                       Style="{StaticResource SectionLabelStyle}"
                        Margin="0,8,0,10" />
 
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="12" Margin="0,0,0,0">
-
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                     <Border Grid.Column="0"
                             BackgroundColor="{StaticResource Elevated}"
                             Stroke="{StaticResource CardBorder}"
@@ -365,7 +359,6 @@
                                    HorizontalOptions="Center" />
                         </VerticalStackLayout>
                     </Border>
-
                     <Border Grid.Column="1"
                             BackgroundColor="{StaticResource Elevated}"
                             Stroke="{StaticResource CardBorder}"
@@ -393,10 +386,12 @@
             </VerticalStackLayout>
         </ScrollView>
 
-        <!-- ══ FAB ══════════════════════════════════════════════════════════ -->
+        <!-- FAB — always shows + (new entry) -->
         <Button AbsoluteLayout.LayoutBounds="1,1,68,68"
                 AbsoluteLayout.LayoutFlags="PositionProportional"
                 Margin="0,0,22,42"
+                Text="+"
+                FontSize="30"
                 CornerRadius="34"
                 HeightRequest="68"
                 WidthRequest="68"
@@ -404,19 +399,6 @@
                 Command="{Binding GoToNewEntryCommand}"
                 BackgroundColor="{StaticResource AccentGold}"
                 TextColor="{StaticResource Background}">
-            <!-- Show + when no entry, pencil when editing -->
-            <Button.Triggers>
-                <DataTrigger TargetType="Button"
-                             Binding="{Binding HasTodaysEntry}" Value="False">
-                    <Setter Property="Text"     Value="+" />
-                    <Setter Property="FontSize" Value="30" />
-                </DataTrigger>
-                <DataTrigger TargetType="Button"
-                             Binding="{Binding HasTodaysEntry}" Value="True">
-                    <Setter Property="Text"     Value="✏️" />
-                    <Setter Property="FontSize" Value="22" />
-                </DataTrigger>
-            </Button.Triggers>
             <Button.Shadow>
                 <Shadow Brush="{StaticResource AccentGold}"
                         Offset="0,4" Radius="16" Opacity="0.45" />

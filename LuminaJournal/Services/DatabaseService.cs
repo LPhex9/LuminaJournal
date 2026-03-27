@@ -12,24 +12,14 @@ public class DatabaseService
     {
         if (_initialised) return;
         var path = Path.Combine(FileSystem.AppDataDirectory, "lumina.db3");
-        _db = new SQLiteAsyncConnection(path, SQLiteOpenFlags.ReadWrite | SQLiteOpenFlags.Create | SQLiteOpenFlags.SharedCache);
+        _db = new SQLiteAsyncConnection(
+            path,
+            SQLiteOpenFlags.ReadWrite | SQLiteOpenFlags.Create | SQLiteOpenFlags.SharedCache);
         await _db.CreateTableAsync<JournalEntry>();
         _initialised = true;
     }
 
-    // This is the method your ViewModels are looking for
-    public async Task<JournalEntry?> GetEntryByDateAsync(string date)
-    {
-        await InitAsync();
-        return await _db.Table<JournalEntry>()
-            .Where(e => e.Date == date)
-            .OrderByDescending(e => e.Timestamp) // Get the most recent one if multiple exist
-            .FirstOrDefaultAsync();
-    }
-
-    // Providing this as an alias in case HomeViewModel uses this specific name
-    public async Task<JournalEntry?> GetLatestEntryByDateAsync(string date)
-        => await GetEntryByDateAsync(date);
+    // ── Read ──────────────────────────────────────────────────────────────────
 
     public async Task<List<JournalEntry>> GetAllEntriesAsync()
     {
@@ -37,6 +27,36 @@ public class DatabaseService
         return await _db.Table<JournalEntry>()
             .OrderByDescending(e => e.Timestamp)
             .ToListAsync();
+    }
+
+    /// <summary>All entries for a specific date (multiple per day now allowed)</summary>
+    public async Task<List<JournalEntry>> GetEntriesByDateAsync(string date)
+    {
+        await InitAsync();
+        return await _db.Table<JournalEntry>()
+            .Where(e => e.Date == date)
+            .OrderByDescending(e => e.Timestamp)
+            .ToListAsync();
+    }
+
+    /// <summary>Most recent entry overall (for home card preview)</summary>
+    public async Task<JournalEntry?> GetLatestEntryAsync()
+    {
+        await InitAsync();
+        return await _db.Table<JournalEntry>()
+            .OrderByDescending(e => e.Timestamp)
+            .FirstOrDefaultAsync();
+    }
+
+    /// <summary>Most recent entry for today specifically</summary>
+    public async Task<JournalEntry?> GetLatestTodayEntryAsync()
+    {
+        await InitAsync();
+        var today = DateTime.Today.ToString("yyyy-MM-dd");
+        return await _db.Table<JournalEntry>()
+            .Where(e => e.Date == today)
+            .OrderByDescending(e => e.Timestamp)
+            .FirstOrDefaultAsync();
     }
 
     public async Task<List<JournalEntry>> GetRecentEntriesAsync(int limit = 10)
@@ -54,7 +74,9 @@ public class DatabaseService
         var all = await _db.Table<JournalEntry>()
             .OrderBy(e => e.Date)
             .ToListAsync();
-        return all.Where(e => string.Compare(e.Date, fromDate, StringComparison.Ordinal) >= 0).ToList();
+        return all
+            .Where(e => string.Compare(e.Date, fromDate, StringComparison.Ordinal) >= 0)
+            .ToList();
     }
 
     public async Task<int> GetTotalCountAsync()
@@ -63,12 +85,15 @@ public class DatabaseService
         return await _db.Table<JournalEntry>().CountAsync();
     }
 
+    // ── Write ─────────────────────────────────────────────────────────────────
+
+    /// <summary>Always inserts a new entry — no more one-per-day replacement</summary>
     public async Task<int> SaveEntryAsync(JournalEntry entry)
     {
         await InitAsync();
         if (entry.Id != 0)
-            return await _db.UpdateAsync(entry);
-        return await _db.InsertAsync(entry);
+            return await _db.UpdateAsync(entry);   // editing existing entry
+        return await _db.InsertAsync(entry);        // always new insert
     }
 
     public async Task DeleteEntryAsync(JournalEntry entry)
